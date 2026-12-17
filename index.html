@@ -125,6 +125,12 @@ form .btn{width:100%;min-height:58px;font-size:1.1rem}.alt{margin-top:1.2rem;tex
 #passeios{scroll-margin-top:72px}
 @media(max-width:640px){.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:.6rem;margin:1.5rem -1.25rem 0;padding:0 1.25rem;-webkit-overflow-scrolling:touch;scrollbar-width:none}.gal::-webkit-scrollbar{display:none}
 .gal>*{flex:0 0 80%;height:260px;min-height:0!important;scroll-snap-align:center;grid-column:auto!important;grid-row:auto!important}.gal img{height:100%}}
+.slides{position:relative;aspect-ratio:4/3;overflow:hidden;background:#0d1726}
+.slides .track{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}.slides .track::-webkit-scrollbar{display:none}
+.slides img{flex:0 0 100%;width:100%;height:100%;aspect-ratio:auto;scroll-snap-align:center}
+.slides .tag{position:absolute;left:.75rem;bottom:2.3rem;max-width:calc(100% - 1.5rem);background:rgba(8,14,24,.74);color:#fff;padding:.4rem .85rem;border-radius:999px;font-size:.85rem;font-weight:600;pointer-events:none}
+.slides .dots{position:absolute;left:0;right:0;bottom:.8rem;display:flex;justify-content:center;gap:.4rem;pointer-events:none}
+.slides .dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.55);transition:all .25s}.slides .dots i.on{width:20px;border-radius:4px;background:#fff}
 </style>
 </head>
 <body>
@@ -282,14 +288,14 @@ function render(){
   $("#eyesLink").href=CONFIG.eyesUrl;$("#map").href=CONFIG.mapsUrl;
   $("#rH").textContent=t.roteH;$("#rP").textContent=t.roteP;$("#bL").textContent=t.bL;$("#iL").textContent=t.iL;$("#rb").innerHTML=["Armação","Ossos","Azeda","Azedinha","João Fernandes","João Fernandinho","Tartaruga","Virgens","Amores","Canto"].map(x=>`<span>${x}</span>`).join("");$("#ri").innerHTML=["Ilha do Caboclo","Ilha Branca"].map(x=>`<span>${x}</span>`).join("");
   $("#tours").innerHTML=CONFIG.tours.map((x,i)=>`<article class="card">
-    <img src="${PHOTOS.tours[i]}" alt="${t.alt}: ${pick(x.name)}" loading="lazy">
+    ${x.route?slidesHTML(i,x,t):`<img src="${PHOTOS.tours[i]}" alt="${t.alt}: ${pick(x.name)}" loading="lazy">`}
     <div class="body"><h3>${pick(x.name)}</h3><p class="meta">${pick(x.dur)}</p>${x.route?`<p class="meta"><strong>${t.routeLbl}:</strong> ${t.routeSum}</p>`:""}${x.cap?`<p class="meta"><strong>${t.capLbl}:</strong> ${t.capTxt}</p>`:""}
     <p class="meta">${x.note?pick(x.note):`<strong>${t.incl}:</strong> ${pick(x.inc)}`}</p>
     <p class="meta">${t.from}</p><div class="price">${pick(x.price)} <small class="meta">${pick(x.unit)}</small></div>
     ${x.info?"":`<a class="btn" href="#reservar" data-pick="${i}">${t.tourBtn}</a>`}</div></article>`).join("");
   const sel=$("#sel"),cur=sel.selectedIndex;
   sel.innerHTML=CONFIG.tours.map((x,i)=>x.info?"":`<option value="${i}">${pick(x.name)}</option>`).join("");
-  sel.selectedIndex=Math.max(cur,0);updSum();
+  sel.selectedIndex=Math.max(cur,0);updSum();initSlides();
   $("#gal").innerHTML=Array.from({length:CONFIG.galleryCount},(_,i)=>`<img src="${PHOTOS.gallery[i]}" alt="${t.alt} (${i+1})" loading="lazy">`).join("");
   const has=CONFIG.reviews.length>0, ok=/^https?:/.test(CONFIG.googleReviewUrl);
   $("#revH").textContent=has?t.revH:t.revEmptyH; $("#revP").textContent=has?"":t.revEmptyP; $("#revP").hidden=has;
@@ -301,6 +307,15 @@ function render(){
 }
 $$(".lang button").forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem("pide-lang",lang)}catch(e){}render()});
 {const z=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10),d=$("#f").d;d.min=z;d.value=z}
+const ROUTE_IMGS=[1,2,3,4,5,6,7].map(n=>"Media/passeio/p"+n+".jpg");
+function slidesHTML(i,x,t){const all=[PHOTOS.tours[i],...ROUTE_IMGS];return `<div class="slides"><div class="track">${all.map((u,k)=>`<img src="${u}" alt="${t.alt}: ${pick(x.name)} (${k+1}/${all.length})"${k?' loading="lazy"':''}>`).join("")}</div><span class="tag">${t.routeSum}</span><div class="dots">${all.map((_,k)=>`<i${k?"":' class="on"'}></i>`).join("")}</div></div>`}
+function initSlides(){document.querySelectorAll(".slides").forEach(el=>{const tr=el.querySelector(".track"),dots=[...el.querySelectorAll(".dots i")],n=dots.length;let k=0,paused=false,vis=false;
+tr.addEventListener("scroll",()=>{k=Math.round(tr.scrollLeft/tr.clientWidth);dots.forEach((d,q)=>d.classList.toggle("on",q===k))},{passive:true});
+new IntersectionObserver(([e])=>{vis=e.isIntersecting}).observe(el);
+if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+const timer=setInterval(()=>{if(!el.isConnected)return clearInterval(timer);if(vis&&!paused&&document.visibilityState==="visible")tr.scrollTo({left:((k+1)%n)*tr.clientWidth,behavior:"smooth"})},3500);
+["touchstart","pointerdown","mouseenter"].forEach(ev=>el.addEventListener(ev,()=>{paused=true}));
+el.addEventListener("mouseleave",()=>{paused=false});el.addEventListener("touchend",()=>setTimeout(()=>{paused=false},6000))})}
 function updSum(){const x=CONFIG.tours[$("#sel").value],t=T[lang];$("#fSum").textContent=x?pick(x.price)+" · "+pick(x.unit)+(x.cap?" · "+t.capTxt:""):""}
 $("#sel").onchange=updSum;
 document.addEventListener("click",e=>{const a=e.target.closest("[data-pick]");if(a){$("#sel").value=a.dataset.pick;updSum()}});
