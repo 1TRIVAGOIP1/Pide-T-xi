@@ -146,7 +146,7 @@ form .btn{width:100%;min-height:58px;font-size:1.1rem}.alt{margin-top:1.2rem;tex
 
 <main id="topo">
 <section class="hero">
-  <video class="hero-media" id="heroImg" autoplay muted loop playsinline preload="metadata" poster="Media/hero-poster.jpg" aria-label="Lancha da Pide e a escultura dos Pescadores na Praia da Armação, em Búzios"><source src="Media/hero.mp4" type="video/mp4"></video>
+  <video class="hero-media" id="heroImg" autoplay muted loop playsinline preload="metadata" poster="media/hero-poster.jpg" aria-label="Lancha da Pide e a escultura dos Pescadores na Praia da Armação, em Búzios"><source src="media/hero.mp4" type="video/mp4"></video>
   <div class="wrap">
     <h1 data-i18n="h1"></h1>
     <p><span data-i18n="sub"></span> <span class="ph" data-city></span></p>
@@ -307,7 +307,7 @@ function render(){
 }
 $$(".lang button").forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem("pide-lang",lang)}catch(e){}render()});
 {const z=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10),d=$("#f").d;d.min=z;d.value=z}
-const ROUTE_IMGS=[1,2,3,4,5,6,7].map(n=>"Media/passeio/p"+n+".jpg");
+const ROUTE_IMGS=[1,2,3,4,5,6,7].map(n=>"Media/passeios/p"+n+".jpg");
 function slidesHTML(i,x,t){const all=[PHOTOS.tours[i],...ROUTE_IMGS];return `<div class="slides"><div class="track">${all.map((u,k)=>`<img src="${u}" alt="${t.alt}: ${pick(x.name)} (${k+1}/${all.length})"${k?' loading="lazy"':''}>`).join("")}</div><span class="tag">${t.routeSum}</span><div class="dots">${all.map((_,k)=>`<i${k?"":' class="on"'}></i>`).join("")}</div></div>`}
 function initSlides(){document.querySelectorAll(".slides").forEach(el=>{const tr=el.querySelector(".track"),dots=[...el.querySelectorAll(".dots i")],n=dots.length;let k=0,paused=false,vis=false;
 tr.addEventListener("scroll",()=>{k=Math.round(tr.scrollLeft/tr.clientWidth);dots.forEach((d,q)=>d.classList.toggle("on",q===k))},{passive:true});
